@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Carrinho</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <button onclick="setTema('claro')">Tema Claro</button>
+    <button onclick="setTema('escuro')">Tema Escuro</button>
+  </header>
+
+  <nav>
+    <a href="index.html">Loja</a>
+    <a href="carrinho.html">Carrinho</a>
+    <a href="contato.html">Contato</a>
+  </nav>
+
+  <div id="carrinho-container">
+    <h2>Carrinho</h2>
+    <table id="carrinho">
+      <thead>
+        <tr>
+          <th>Produto</th>
+        </tr>
+      </thead>
+      <tbody id="listaCarrinho">
+      </tbody>
+    </table>
+
+    <button id="limparCarrinho" onclick="limparCarrinho()">Limpar Carrinho</button>
+  </div>
+
+  <script>
+    function setTema(tema) {
+      if (tema === 'escuro') document.body.classList.add('dark');
+      else document.body.classList.remove('dark');
+      localStorage.setItem('tema', tema);
+    }
+    setTema(localStorage.getItem('tema') || 'claro');
+
+    function mostrarCarrinho() {
+      const lista = document.getElementById('listaCarrinho');
+      const carrinho = JSON.parse(sessionStorage.getItem('carrinho')) || [];
+
+      if (carrinho.length) {
+        lista.innerHTML = carrinho.map(item => `<tr><td>${item}</td></tr>`).join('');
+      } else {
+        lista.innerHTML = `<tr><td>Carrinho vazio.</td></tr>`;
+      }
+    }
+
+    function limparCarrinho() {
+      sessionStorage.removeItem('carrinho');
+      mostrarCarrinho();
+    }
+
+    mostrarCarrinho();
+  </script>
+</body>
+</html>

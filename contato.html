@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Contato</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <button onclick="setTema('claro')">Tema Claro</button>
+    <button onclick="setTema('escuro')">Tema Escuro</button>
+  </header>
+
+  <nav>
+    <a href="index.html">Loja</a>
+    <a href="carrinho.html">Carrinho</a>
+    <a href="contato.html">Contato</a>
+  </nav>
+
+  <h1>Formulário de Contato</h1>
+  <form id="formContato">
+    <label>Nome:</label>
+    <input type="text" id="nome">
+    <label>Email:</label>
+    <input type="text" id="email">
+    <label>Mensagem:</label>
+    <textarea id="mensagem"></textarea>
+    <button type="submit">Enviar</button>
+  </form>
+
+  <button type="submit" onclick="limparRascunho()">Limpar Rascunho</button>
+  <div id="resultado"></div>
+
+  <hr>
+  <h2>Texto Compartilhado (Atividade 4)</h2>
+  <input type="text" id="campoTexto" placeholder="Digite algo para compartilhar">
+  <button type="submit" onclick="salvarTexto()">Salvar</button>
+  <button type="submit" onclick="limparTexto()">Limpar</button>
+  <div id="textoSalvo"></div>
+
+  <script>
+   
+    function setTema(tema) {
+      if (tema === 'escuro') document.body.classList.add('dark');
+      else document.body.classList.remove('dark');
+      localStorage.setItem('tema', tema);
+    }
+    setTema(localStorage.getItem('tema') || 'claro');
+
+    const nome = document.getElementById('nome');
+    const email = document.getElementById('email');
+    const mensagem = document.getElementById('mensagem');
+    const resultado = document.getElementById('resultado');
+
+    [nome, email, mensagem].forEach(campo => {
+      campo.addEventListener('input', salvarRascunho);
+    });
+
+    function salvarRascunho() {
+      const dados = { nome: nome.value, email: email.value, mensagem: mensagem.value };
+      localStorage.setItem('rascunhoContato', JSON.stringify(dados));
+    }
+
+    function recuperarRascunho() {
+      const salvo = localStorage.getItem('rascunhoContato');
+      if (salvo) {
+        const d = JSON.parse(salvo);
+        nome.value = d.nome || '';
+        email.value = d.email || '';
+        mensagem.value = d.mensagem || '';
+      }
+    }
+
+    function limparRascunho() {
+      localStorage.removeItem('rascunhoContato');
+      nome.value = '';
+      email.value = '';
+      mensagem.value = '';
+      alert('Rascunho limpo!');
+    }
+
+    document.getElementById('formContato').addEventListener('submit', e => {
+      e.preventDefault();
+      const dados = { nome: nome.value, email: email.value, mensagem: mensagem.value };
+      sessionStorage.setItem('enviadoContato', JSON.stringify(dados));
+      resultado.innerHTML = `<b>Enviado:</b><br>Nome: ${dados.nome}<br>Email: ${dados.email}<br>Mensagem: ${dados.mensagem}`;
+      alert('Mensagem enviada!');
+    });
+
+    function mostrarEnviado() {
+      const enviado = sessionStorage.getItem('enviadoContato');
+      if (enviado) {
+        const d = JSON.parse(enviado);
+        resultado.innerHTML = `<b>Enviado:</b><br>Nome: ${d.nome}<br>Email: ${d.email}<br>Mensagem: ${d.mensagem}`;
+      }
+    }
+
+    recuperarRascunho();
+    mostrarEnviado();
+
+    const campoTexto = document.getElementById('campoTexto');
+    const textoSalvo = document.getElementById('textoSalvo');
+
+    function salvarTexto() {
+      localStorage.setItem('textoCompartilhado', campoTexto.value);
+      mostrarTexto();
+    }
+
+    function limparTexto() {
+      localStorage.removeItem('textoCompartilhado');
+      mostrarTexto();
+    }
+
+    function mostrarTexto() {
+      textoSalvo.textContent = localStorage.getItem('textoCompartilhado') || '(nenhum texto salvo)';
+    }
+
+    window.addEventListener('storage', e => {
+      if (e.key === 'textoCompartilhado') mostrarTexto();
+      if (e.key === 'tema') setTema(localStorage.getItem('tema') || 'claro');
+    });
+
+    mostrarTexto();
+  </script>
+</body>
+</html>
